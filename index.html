@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peach & Pink Cafe</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Pacifico and Caveat -->
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Pacifico&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    .cursive-title {
+      font-family: 'Pacifico', cursive !important;
+    }
+    .cursive-body {
+      font-family: 'Caveat', cursive !important;
+      font-size: 1.35rem; /* Cozy slightly larger size for readability */
+    }
+    .cursive-small {
+      font-family: 'Caveat', cursive !important;
+      font-size: 1.15rem;
+    }
+    /* Simple custom scrollbar for horizontal customer queue */
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #fff5f6;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #fbcfe8;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[#FFF5F6] cursive-body select-none text-rose-900 min-h-screen flex flex-col">
+
+  <!-- ================= START SCREEN ================= -->
+  <div id="start-screen" class="flex-1 flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-xl overflow-hidden text-center border-4 border-pink-100 transform transition-all">
+      <div class="bg-pink-300 p-8 text-white relative">
+        <div class="absolute top-3 left-3 text-2xl animate-pulse">💖</div>
+        <div class="absolute bottom-3 right-3 text-2xl animate-pulse">✨</div>
+        <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 shadow-inner">
+          <i data-lucide="coffee" class="text-white w-10 h-10"></i>
+        </div>
+        <h1 class="text-4xl cursive-title tracking-tight leading-normal">Peach & Pink Cafe</h1>
+        <p class="opacity-95 mt-1 font-bold text-lg">Bake sweets & spread love!</p>
+      </div>
+      <div class="p-8 space-y-6 bg-white">
+        <div class="text-left space-y-3 font-semibold text-rose-800 bg-[#FFF5F6] p-5 rounded-2xl border border-pink-100 leading-relaxed">
+          <p>🌸 <strong>Goal:</strong> Serve adorable animal customers before they lose patience.</p>
+          <p>🍰 <strong>Prep:</strong> Click cute kitchen menus below to start baking.</p>
+          <p>💌 <strong>Serve:</strong> Deliver matching order pastries from the cake stand.</p>
+          <p>🎁 <strong>Gifts:</strong> Fast, sweet service yields bonuses! Buy upgrades!</p>
+        </div>
+        <button onclick="startGame()" class="w-full py-3.5 bg-pink-400 hover:bg-pink-500 text-white rounded-2xl font-bold text-2xl transition-all active:scale-95 shadow-lg flex justify-center items-center gap-2 border-b-4 border-pink-500 cursive-body">
+          Open Cafe <i data-lucide="arrow-right" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GAMEPLAY CONTAINER ================= -->
+  <div id="gameplay-screen" class="hidden flex-grow flex flex-col min-h-screen">
+    
+    <!-- HEADER BAR -->
+    <div class="bg-pink-300 text-white px-4 py-3 shadow-sm z-10 flex justify-between items-center border-b-4 border-pink-200">
+      <div class="flex gap-4 sm:gap-6 items-center">
+        <div class="font-black text-xl tracking-tight flex items-center gap-1.5 cursive-title" id="hud-day">
+          Day 1
+        </div>
+        <div class="hidden sm:flex items-center gap-2 font-bold bg-pink-400/40 px-3.5 py-1 rounded-full border border-pink-200">
+          <i data-lucide="clock" class="text-white w-4 h-4"></i>
+          <div class="w-24 sm:w-32 h-2.5 bg-pink-500/20 rounded-full overflow-hidden">
+            <div id="hud-time-progress" class="h-full bg-white transition-all duration-200" style="width: 0%;"></div>
+          </div>
+          <span class="text-sm font-semibold" id="hud-status">Open</span>
+        </div>
+      </div>
+      
+      <!-- Money / Points Display -->
+      <div class="text-xl sm:text-2xl font-black text-pink-600 flex items-center gap-1.5 bg-white/90 border border-pink-100 px-4 py-1 rounded-full shadow-inner font-sans">
+        <i data-lucide="coins" class="text-pink-400 w-5 h-5 fill-pink-400"></i>
+        <span id="hud-money">0</span>
+      </div>
+    </div>
+
+    <!-- MAIN GAME AREA -->
+    <div class="flex-grow flex flex-col max-w-5xl w-full mx-auto relative px-3 py-4">
+      
+      <!-- CUSTOMER ZONE -->
+      <div id="customer-zone" class="flex-grow min-h-[240px] p-4 flex gap-6 overflow-x-auto items-end pb-8 custom-scroll">
+        <!-- Spawned customers injected here dynamically -->
+      </div>
+
+      <!-- CAKE STAND COUNTER -->
+      <div class="h-28 bg-[#FFFDF9] border-4 border-pink-200/80 rounded-2xl shadow-[0_-8px_16px_rgba(251,182,188,0.15)] flex justify-center items-center gap-4 px-4 relative mt-auto">
+        <div class="absolute top-1 left-3 text-xs font-bold uppercase tracking-wider text-pink-400">
+          Aesthetic Dessert Stand / Tray
+        </div>
+        <div id="tray-slots" class="flex justify-center items-center gap-4 w-full">
+          <!-- Tray slots injected here based on Max Tray Capacity -->
+        </div>
+      </div>
+
+      <!-- KITCHEN / SWEET BAKERY -->
+      <div class="bg-white p-6 md:p-8 rounded-t-3xl shadow-[0_-8px_25px_rgba(251,182,188,0.2)] border-t-4 border-pink-200 mt-6">
+        <div class="flex justify-between items-end mb-4">
+          <h3 class="text-pink-800 font-extrabold flex items-center gap-2 text-xl">
+            <i data-lucide="chef-hat" class="text-pink-400 w-5 h-5 fill-pink-300"></i> Baking Station
+          </h3>
+          <div class="text-pink-400 text-sm font-bold" id="baking-limit-indicator">
+            In Oven: 0 / 4
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="baking-station-grid">
+          <!-- Cooking buttons injected here -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= END OF DAY SUMMARY SCREEN ================= -->
+  <div id="end-screen" class="hidden flex-1 flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full bg-white rounded-3xl shadow-xl overflow-hidden border-4 border-pink-100 transform transition-all">
+      <!-- Header -->
+      <div class="bg-pink-400 p-6 text-white flex justify-between items-center">
+        <div>
+          <h2 class="text-4xl cursive-title leading-normal" id="summary-day-title">Day Complete</h2>
+          <p class="text-pink-100 font-bold text-lg">Tucking in for a cozy night 🌙</p>
+        </div>
+        <div class="text-right">
+          <div class="text-base text-pink-100 font-bold">Total Savings</div>
+          <div class="text-3xl font-black text-white flex items-center justify-end gap-1 font-sans">
+            <i data-lucide="coins" class="w-6 h-6"></i>
+            <span id="summary-total-money">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6 md:p-8 grid md:grid-cols-2 gap-8 bg-[#FFFDFE]">
+        <!-- Stats -->
+        <div class="space-y-4">
+          <h3 class="text-2xl font-bold border-b-2 border-pink-100 pb-2 flex items-center gap-2 text-pink-700">
+            <i data-lucide="star" class="text-pink-400 fill-pink-400 w-5 h-5"></i> Daily Report
+          </h3>
+          <div class="bg-rose-50 rounded-2xl p-4 space-y-3 border border-pink-100">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-rose-700">Customers Served</span>
+              <span class="font-bold text-xl text-pink-600" id="stat-served">💖 0</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-rose-700">Left Sad</span>
+              <span class="font-bold text-xl text-rose-400" id="stat-angry">💔 0</span>
+            </div>
+            <div class="flex justify-between items-center pt-3 border-t border-pink-150">
+              <span class="font-bold text-rose-800">Day's Revenue</span>
+              <span class="font-bold text-2xl text-pink-500 font-sans" id="stat-earnings">+$0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shop Upgrades -->
+        <div class="space-y-4">
+          <h3 class="text-2xl font-bold border-b-2 border-pink-100 pb-2 flex items-center gap-2 text-pink-700">
+            <i data-lucide="store" class="text-pink-400 w-5 h-5"></i> Upgrades & Decors
+          </h3>
+          <div id="upgrades-container" class="space-y-3">
+            <!-- Dynamic Upgrades List -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="p-6 bg-pink-50 border-t border-pink-100 text-center">
+        <button onclick="startNextDay()" class="w-full py-4 bg-pink-400 hover:bg-pink-500 text-white rounded-2xl font-bold text-2xl transition-all active:scale-95 shadow-lg border-b-4 border-pink-500 cursive-body" id="next-day-btn">
+          Unlock Day 2 ☕
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    // Initialize Lucide Icons initially
+    lucide.createIcons();
+
+    // --- GAME CONSTANTS ---
+    const DAY_LENGTH = 600; // 60 seconds (10 ticks per second)
+    const TICK_RATE = 100; // ms
+    const MAX_CUSTOMERS = 4;
+    const MAX_PREP_SLOTS = 4;
+
+    const MENU = {
+      espresso: { id: 'espresso', name: 'Strawberry Latte', emoji: '🍓🥛', price: 5, prepTime: 20, color: 'bg-rose-300 text-rose-950' },
+      latte: { id: 'latte', name: 'Fluffy Macaron', emoji: '🧁', price: 6, prepTime: 30, color: 'bg-pink-300 text-pink-950' },
+      croissant: { id: 'croissant', name: 'Heart Waffle', emoji: '🧇', price: 7, prepTime: 15, color: 'bg-amber-200 text-amber-950' },
+      cake: { id: 'cake', name: 'Cherry Cake', emoji: '🍰', price: 9, prepTime: 12, color: 'bg-red-200 text-red-950' },
+    };
+
+    const CUSTOMER_AVATARS = ['🐱', '🐰', '🐻', '🐼', '🦊', '🐨', '🐸', '🐹'];
+    const HEART_COLORS = ['💖', '💜', '💙', '💚', '💛', '🧡'];
+
+    const UPGRADES_CONFIG = {
+      speed: { name: 'Super Whisk', icon: 'zap', desc: 'Preps pastries faster.', baseCost: 50, maxLevel: 5 },
+      maxTray: { name: 'Cake Stand', icon: 'package', desc: 'Hold more counter treats.', baseCost: 100, maxLevel: 4 },
+      marketing: { name: 'Insta Cafe Promo', icon: 'trending-up', desc: 'Attract cuties faster.', baseCost: 75, maxLevel: 5 },
+    };
+
+    // --- GAME STATE VARIABLES ---
+    let day = 1;
+    let totalMoney = 0;
+    let upgrades = { speed: 1, maxTray: 3, marketing: 1 };
+
+    // Current Active Day State
+    let gameState = {
+      time: 0,
+      money: 0,
+      customers: [],
+      prepping: [], // { id, itemKey, progress, max }
+      tray: [], // array of itemKeys
+      stats: { served: 0, angry: 0, earnings: 0 }
+    };
+
+    let gameLoopInterval = null;
+
+    // --- SCREEN NAVIGATION ---
+    function showScreen(screenId) {
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('gameplay-screen').classList.add('hidden');
+      document.getElementById('end-screen').classList.add('hidden');
+      
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    // --- INITIALIZE GAME ---
+    function startGame() {
+      // Reset active day variables
+      gameState = {
+        time: 0,
+        money: totalMoney,
+        customers: [],
+        prepping: [],
+        tray: [],
+        stats: { served: 0, angry: 0, earnings: 0 }
+      };
+
+      showScreen('gameplay-screen');
+      updateHUD();
+      renderTray();
+      renderBakingStation();
+      
+      // Start Game Interval
+      if (gameLoopInterval) clearInterval(gameLoopInterval);
+      gameLoopInterval = setInterval(gameTick, TICK_RATE);
+    }
+
+    // --- GAME TICK LOOP ---
+    function gameTick() {
+      // 1. Update Time
+      gameState.time++;
+      const timeProgress = (gameState.time / DAY_LENGTH) * 100;
+      const isClosing = gameState.time >= DAY_LENGTH;
+      
+      // Update HUD progress bar
+      const progressDiv = document.getElementById('hud-time-progress');
+      const statusSpan = document.getElementById('hud-status');
+      if (progressDiv) progressDiv.style.width = `${Math.min(100, timeProgress)}%`;
+      if (statusSpan) {
+        if (isClosing) {
+          statusSpan.textContent = 'Closing';
+          progressDiv.classList.add('bg-rose-400');
+          progressDiv.classList.remove('bg-white');
+        } else {
+          statusSpan.textContent = 'Open';
+          progressDiv.classList.remove('bg-rose-400');
+          progressDiv.classList.add('bg-white');
+        }
+      }
+
+      // Day Completion Check (Closing & all customers gone)
+      if (gameState.time > DAY_LENGTH) {
+        if (gameState.customers.length === 0) {
+          clearInterval(gameLoopInterval);
+          endDay();
+          return;
+        }
+      }
+
+      // 2. Process Customers (Patience)
+      for (let i = gameState.customers.length - 1; i >= 0; i--) {
+        gameState.customers[i].patience--;
+        if (gameState.customers[i].patience <= 0) {
+          gameState.customers.splice(i, 1);
+          gameState.stats.angry++;
+        }
+      }
+
+      // 3. Spawn Customers
+      const spawnChance = 0.02 + (upgrades.marketing * 0.005);
+      if (gameState.time < DAY_LENGTH && gameState.customers.length < MAX_CUSTOMERS) {
+        if (Math.random() < spawnChance) {
+          const menuKeys = Object.keys(MENU);
+          const order = menuKeys[Math.floor(Math.random() * menuKeys.length)];
+          const avatar = CUSTOMER_AVATARS[Math.floor(Math.random() * CUSTOMER_AVATARS.length)];
+          const heart = HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)];
+          const basePatience = 250 + Math.floor(Math.random() * 150);
+
+          gameState.customers.push({
+            id: Math.random().toString(),
+            avatar,
+            heart,
+            order,
+            patience: basePatience,
+            maxPatience: basePatience
+          });
+        }
+      }
+
+      // 4. Process Baked Items Cooking Progress
+      for (let i = gameState.prepping.length - 1; i >= 0; i--) {
+        if (gameState.prepping[i].progress < gameState.prepping[i].max) {
+          // Progress speed modifier based on Whisk upgrade
+          gameState.prepping[i].progress += (0.8 + (upgrades.speed * 0.2));
+        }
+
+        // Auto move finished items to Tray if space permits
+        if (gameState.prepping[i].progress >= gameState.prepping[i].max) {
+          if (gameState.tray.length < upgrades.maxTray) {
+            gameState.tray.push(gameState.prepping[i].itemKey);
+            gameState.prepping.splice(i, 1);
+          } else {
+            // Wait with item done state capped
+            gameState.prepping[i].progress = gameState.prepping[i].max;
+          }
+        }
+      }
+
+      // Refresh standard active rendering components
+      renderCustomers();
+      renderTray();
+      updateBakingStationProgress();
+    }
+
+    // --- HUD DISPLAY UPDATES ---
+    function updateHUD() {
+      document.getElementById('hud-day').innerHTML = `Day ${day}`;
+      document.getElementById('hud-money').textContent = gameState.money;
+    }
+
+    // --- CUSTOMERS RENDERER ---
+    function renderCustomers() {
+      const zone = document.getElementById('customer-zone');
+      zone.innerHTML = '';
+
+      gameState.customers.forEach((c, index) => {
+        const isReady = gameState.tray.includes(c.order);
+        const patiencePct = c.patience / c.maxPatience;
+        
+        let heartMood = '❤️';
+        if (patiencePct <= 0.3) heartMood = '💔';
+        else if (patiencePct <= 0.6) heartMood = '💛';
+
+        const pctVal = Math.ceil(patiencePct * 100);
+
+        const customerDiv = document.createElement('div');
+        customerDiv.className = "relative flex flex-col items-center justify-end cursor-pointer group transform transition-transform hover:-translate-y-2 shrink-0";
+        customerDiv.onclick = () => serveCustomer(index);
+
+        customerDiv.innerHTML = `
+          <!-- Order Bubble -->
+          <div class="bg-white rounded-3xl p-3 shadow-lg mb-4 relative animate-bounce flex flex-col items-center border-2 border-pink-100 group-hover:border-pink-300 transition-colors">
+            
+            <!-- Item Emoji & Heart overlay -->
+            <div class="text-3.5xl mb-1 relative">
+              ${MENU[c.order].emoji}
+              <span class="absolute -top-1 -right-2 text-sm">${c.heart}</span>
+            </div>
+            
+            <!-- Delivery notification badge -->
+            ${isReady ? `
+              <div class="absolute -top-2 -right-2 bg-pink-400 text-white rounded-full p-1 shadow-md animate-ping">
+                 <i data-lucide="heart" class="w-2.5 h-2.5 fill-white"></i>
+              </div>
+            ` : ''}
+
+            <!-- Patience Level Indicator -->
+            <div class="flex gap-0.5 items-center mt-1 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-150">
+              <span class="text-sm">${heartMood}</span>
+              <span class="text-xs font-bold text-rose-500 font-sans">${pctVal}%</span>
+            </div>
+
+            <!-- Bubble Tail -->
+            <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-b-2 border-r-2 border-pink-100 group-hover:border-pink-300 rotate-45 transition-colors"></div>
+          </div>
+          
+          <!-- Avatar character -->
+          <div class="relative">
+            <span class="text-6xl drop-shadow-md relative z-10">${c.avatar}</span>
+            <span class="absolute -top-3 -right-3 text-2xl animate-pulse filter drop-shadow opacity-70">
+              ${c.heart}
+            </span>
+          </div>
+        `;
+        zone.appendChild(customerDiv);
+      });
+
+      if (gameState.customers.length === 0 && gameState.time < DAY_LENGTH) {
+        zone.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center text-pink-300 font-bold text-xl text-center gap-2 py-8">
+            <span class="text-4xl animate-bounce">✨🌸✨</span>
+            <span>Wait for lovely cafe visitors to stop by!</span>
+          </div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    // --- BAKING STATION BUILDER ---
+    function renderBakingStation() {
+      const grid = document.getElementById('baking-station-grid');
+      grid.innerHTML = '';
+
+      Object.values(MENU).map(item => {
+        const btn = document.createElement('button');
+        btn.id = `cook-btn-${item.id}`;
+        btn.onclick = () => startPrep(item.id);
+        
+        btn.className = `relative h-24 sm:h-28 rounded-2xl p-3 flex flex-col justify-between items-center transition-all overflow-hidden border-b-4 border-black/10 shadow-sm ${item.color} hover:brightness-105 active:border-b-0 active:translate-y-1`;
+        
+        btn.innerHTML = `
+          <div class="text-3xl sm:text-4xl drop-shadow-sm z-10">${item.emoji}</div>
+          <div class="font-extrabold text-base tracking-tight z-10 drop-shadow-sm text-center leading-tight">${item.name}</div>
+          <div id="progress-container-${item.id}" class="absolute bottom-0 left-0 w-full flex flex-col gap-0.5"></div>
+        `;
+
+        grid.appendChild(btn);
+      });
+      updateBakingLimitUI();
+    }
+
+    // --- MANAGE BAKING LIMIT UI ---
+    function updateBakingLimitUI() {
+      const limitText = document.getElementById('baking-limit-indicator');
+      limitText.textContent = `In Oven: ${gameState.prepping.length} / ${MAX_PREP_SLOTS}`;
+
+      // Enable/Disable baking buttons according to availability
+      const canPrep = gameState.prepping.length < MAX_PREP_SLOTS;
+      Object.keys(MENU).forEach(itemId => {
+        const btn = document.getElementById(`cook-btn-${itemId}`);
+        if (btn) {
+          if (canPrep) {
+            btn.removeAttribute('disabled');
+            btn.classList.remove('opacity-65', 'cursor-not-allowed');
+          } else {
+            btn.setAttribute('disabled', 'true');
+            btn.classList.add('opacity-65', 'cursor-not-allowed');
+          }
+        }
+      });
+    }
+
+    // --- INITIATE BAKING ---
+    function startPrep(itemKey) {
+      if (gameState.prepping.length < MAX_PREP_SLOTS) {
+        gameState.prepping.push({
+          id: Math.random().toString(),
+          itemKey: itemKey,
+          progress: 0,
+          max: MENU[itemKey].prepTime
+        });
+        updateBakingLimitUI();
+        updateBakingStationProgress();
+      }
+    }
+
+    // --- BAKING ANIMATION PROGRESS ---
+    function updateBakingStationProgress() {
+      // Group active baking items by menu key
+      Object.keys(MENU).forEach(itemId => {
+        const activeForThisItem = gameState.prepping.filter(p => p.itemKey === itemId);
+        const container = document.getElementById(`progress-container-${itemId}`);
+        if (container) {
+          container.innerHTML = '';
+          activeForThisItem.forEach((prep) => {
+            const widthPct = (prep.progress / prep.max) * 100;
+            const bar = document.createElement('div');
+            bar.className = "w-full bg-black/10 h-2.5 relative";
+            bar.innerHTML = `
+              <div class="h-full bg-white transition-all duration-100 ease-linear shadow-[0_0_6px_rgba(255,255,255,0.7)]" style="width: ${widthPct}%"></div>
+            `;
+            container.appendChild(bar);
+          });
+        }
+      });
+    }
+
+    // --- CAKE STAND TRAY RENDERER ---
+    function renderTray() {
+      const trayContainer = document.getElementById('tray-slots');
+      trayContainer.innerHTML = '';
+
+      for (let i = 0; i < upgrades.maxTray; i++) {
+        const itemKey = gameState.tray[i];
+        const slot = document.createElement('div');
+        slot.className = "w-16 h-16 sm:w-20 sm:h-20 bg-pink-50/50 rounded-2xl border-2 border-pink-100 flex items-center justify-center shadow-inner relative group cursor-pointer hover:bg-pink-50 transition-colors";
+
+        if (itemKey) {
+          slot.innerHTML = `
+            <div class="text-3xl sm:text-4xl filter drop-shadow-sm animate-pulse">${MENU[itemKey].emoji}</div>
+            <button onclick="trashTrayItem(${i}, event)" class="absolute -top-2 -right-2 bg-pink-300 hover:bg-pink-400 text-white p-1.5 rounded-full md:opacity-0 group-hover:opacity-100 transition-all shadow-md active:scale-90">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          `;
+        } else {
+          slot.innerHTML = `<div class="text-pink-300 font-bold text-sm">Slot ${i+1}</div>`;
+        }
+
+        trayContainer.appendChild(slot);
+      }
+      lucide.createIcons();
+    }
+
+    // --- TRASH UNWANTED ITEM ---
+    function trashTrayItem(index, event) {
+      event.stopPropagation();
+      gameState.tray.splice(index, 1);
+      renderTray();
+    }
+
+    // --- SERVE CAFE CUSTOMER ---
+    function serveCustomer(customerIndex) {
+      const customer = gameState.customers[customerIndex];
+      const trayIndex = gameState.tray.indexOf(customer.order);
+
+      if (trayIndex > -1) {
+        // Remove item from stand and remove customer
+        gameState.tray.splice(trayIndex, 1);
+        gameState.customers.splice(customerIndex, 1);
+
+        // Tip calculation based on patience percentages
+        const patiencePct = customer.patience / customer.maxPatience;
+        let tip = 0;
+        if (patiencePct > 0.6) tip = 2;
+        else if (payoutPct => 0.3) tip = 1;
+
+        const earned = MENU[customer.order].price + tip;
+        gameState.money += earned;
+        gameState.stats.earnings += earned;
+        gameState.stats.served++;
+
+        // Visual Updates
+        updateHUD();
+        renderCustomers();
+        renderTray();
+        updateBakingLimitUI();
+      }
+    }
+
+    // --- END DAY SUMMARY DISPLAY ---
+    function endDay() {
+      totalMoney += gameState.stats.earnings;
+      
+      showScreen('end-screen');
+
+      document.getElementById('summary-day-title').textContent = `Day ${day} Complete`;
+      document.getElementById('summary-total-money').textContent = totalMoney;
+      document.getElementById('stat-served').textContent = `💖 ${gameState.stats.served}`;
+      document.getElementById('stat-angry').textContent = `💔 ${gameState.stats.angry}`;
+      document.getElementById('stat-earnings').textContent = `+$${gameState.stats.earnings}`;
+
+      document.getElementById('next-day-btn').textContent = `Unlock Day ${day + 1} ☕`;
+
+      renderUpgradesShop();
+    }
+
+    // --- RENDER SHOP UPGRADES LIST ---
+    function renderUpgradesShop() {
+      const container = document.getElementById('upgrades-container');
+      container.innerHTML = '';
+
+      Object.entries(UPGRADES_CONFIG).forEach(([key, u]) => {
+        const currentLevel = upgrades[key];
+        const isMax = currentLevel >= u.maxLevel;
+        const cost = u.baseCost * Math.pow(2, currentLevel - 1);
+        const canAfford = totalMoney >= cost;
+
+        const itemDiv = document.createElement('div');
+        itemDiv.className = "bg-rose-50/50 rounded-2xl p-3 flex justify-between items-center border border-pink-100";
+
+        itemDiv.innerHTML = `
+          <div class="pr-2">
+            <div class="font-bold text-pink-900 flex items-center gap-1.5 text-base leading-tight">
+              <i data-lucide="${u.icon}" class="w-4 h-4 text-pink-400"></i> ${u.name} 
+              <span class="text-[11px] font-bold bg-pink-100 text-pink-600 px-2 py-0.5 rounded-full font-sans">Lvl ${currentLevel}</span>
+            </div>
+            <div class="text-sm text-rose-700 leading-snug mt-1">${u.desc}</div>
+          </div>
+          <button 
+            ${isMax || !canAfford ? 'disabled' : ''} 
+            onclick="buyUpgrade('${key}')"
+            class="px-3 py-2 rounded-xl font-bold text-base transition-all whitespace-nowrap cursive-body ${
+              isMax ? 'bg-pink-100 text-pink-300 cursor-not-allowed' :
+              canAfford ? 'bg-pink-400 hover:bg-pink-500 text-white shadow-sm active:scale-95 border-b-2 border-pink-500' :
+              'bg-pink-100 text-pink-300 cursor-not-allowed'
+            }"
+          >
+            ${isMax ? 'MAX' : `$${cost}`}
+          </button>
+        `;
+
+        container.appendChild(itemDiv);
+      });
+      lucide.createIcons();
+    }
+
+    // --- BUY SELECTION UPGRADE ---
+    function buyUpgrade(key) {
+      const currentLevel = upgrades[key];
+      const cost = UPGRADES_CONFIG[key].baseCost * Math.pow(2, currentLevel - 1);
+
+      if (totalMoney >= cost && currentLevel < UPGRADES_CONFIG[key].maxLevel) {
+        totalMoney -= cost;
+        upgrades[key] = currentLevel + 1;
+        
+        // Re-render upgraded view
+        document.getElementById('summary-total-money').textContent = totalMoney;
+        renderUpgradesShop();
+      }
+    }
+
+    // --- START NEXT DAY CYCLE ---
+    function startNextDay() {
+      day++;
+      startGame();
+    }
+  </script>
+</body>
+</html>
